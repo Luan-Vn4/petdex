@@ -1,0 +1,50 @@
+{
+  "recommended_model": "petdex_cnn.onnx",
+  "input_contract": {
+    "tensor_name": "input",
+    "output_name": "logits",
+    "layout": "NCHW",
+    "color_space": "RGB",
+    "channels": 3,
+    "height": 128,
+    "width": 128,
+    "normalization": {
+      "scale": "1/255.0",
+      "mean": [
+        0.485,
+        0.456,
+        0.406
+      ],
+      "std": [
+        0.229,
+        0.224,
+        0.225
+      ],
+      "formula": "(pixel / 255.0 - mean) / std"
+    }
+  },
+  "num_classes": 37,
+  "models": {
+    "MLP": {
+      "file": "petdex_mlp.onnx",
+      "top1_acc": 0.1216,
+      "top3_acc": 0.2976,
+      "f1_macro": 0.1107,
+      "species_acc": 0.6348
+    },
+    "CNN": {
+      "file": "petdex_cnn.onnx",
+      "top1_acc": 0.4492,
+      "top3_acc": 0.7176,
+      "f1_macro": 0.4443,
+      "species_acc": 0.8765
+    },
+    "RNN": {
+      "file": "petdex_rnn.onnx",
+      "top1_acc": 0.2799,
+      "top3_acc": 0.5238,
+      "f1_macro": 0.2711,
+      "species_acc": 0.7863
+    }
+  }
+}
