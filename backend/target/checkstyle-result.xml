@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<checkstyle version="14.5.0">
+<file name="C:\Users\muril\OneDrive\Documentos\GitHub\petdex\backend\src\main\java\com\petdex\backend\auth\controller\AuthController.java">
+</file>
+<file name="C:\Users\muril\OneDrive\Documentos\GitHub\petdex\backend\src\main\java\com\petdex\backend\auth\dto\AuthResponse.java">
+</file>
+<file name="C:\Users\muril\OneDrive\Documentos\GitHub\petdex\backend\src\main\java\com\petdex\backend\auth\dto\LoginRequest.java">
+</file>
+<file name="C:\Users\muril\OneDrive\Documentos\GitHub\petdex\backend\src\main\java\com\petdex\backend\auth\dto\MeResponse.java">
+</file>
+<file name="C:\Users\muril\OneDrive\Documentos\GitHub\petdex\backend\src\main\java\com\petdex\backend\auth\dto\RegisterRequest.java">
+</file>
+<file name="C:\Users\muril\OneDrive\Documentos\GitHub\petdex\backend\src\main\java\com\petdex\backend\auth\entity\User.java">
+</file>
+<file name="C:\Users\muril\OneDrive\Documentos\GitHub\petdex\backend\src\main\java\com\petdex\backend\auth\repository\UserRepository.java">
+</file>
+<file name="C:\Users\muril\OneDrive\Documentos\GitHub\petdex\backend\src\main\java\com\petdex\backend\auth\security\JwtAuthenticationFilter.java">
+</file>
+<file name="C:\Users\muril\OneDrive\Documentos\GitHub\petdex\backend\src\main\java\com\petdex\backend\auth\security\JwtService.java">
+</file>
+<file name="C:\Users\muril\OneDrive\Documentos\GitHub\petdex\backend\src\main\java\com\petdex\backend\auth\service\AuthService.java">
+</file>
+<file name="C:\Users\muril\OneDrive\Documentos\GitHub\petdex\backend\src\main\java\com\petdex\backend\BackendApplication.java">
+</file>
+<file name="C:\Users\muril\OneDrive\Documentos\GitHub\petdex\backend\src\main\java\com\petdex\backend\catalog\controller\VaccineController.java">
+</file>
+<file name="C:\Users\muril\OneDrive\Documentos\GitHub\petdex\backend\src\main\java\com\petdex\backend\catalog\dto\VaccineResponse.java">
+</file>
+<file name="C:\Users\muril\OneDrive\Documentos\GitHub\petdex\backend\src\main\java\com\petdex\backend\catalog\service\VaccineService.java">
+</file>
+<file name="C:\Users\muril\OneDrive\Documentos\GitHub\petdex\backend\src\main\java\com\petdex\backend\config\JwtConfig.java">
+</file>
+<file name="C:\Users\muril\OneDrive\Documentos\GitHub\petdex\backend\src\main\java\com\petdex\backend\config\SecurityConfig.java">
+</file>
+<file name="C:\Users\muril\OneDrive\Documentos\GitHub\petdex\backend\src\main\java\com\petdex\backend\exception\ApiError.java">
+</file>
+<file name="C:\Users\muril\OneDrive\Documentos\GitHub\petdex\backend\src\main\java\com\petdex\backend\exception\ApiException.java">
+</file>
+<file name="C:\Users\muril\OneDrive\Documentos\GitHub\petdex\backend\src\main\java\com\petdex\backend\exception\GlobalExceptionHandler.java">
+</file>
+<file name="C:\Users\muril\OneDrive\Documentos\GitHub\petdex\backend\src\main\java\com\petdex\backend\pet\controller\PetController.java">
+</file>
+<file name="C:\Users\muril\OneDrive\Documentos\GitHub\petdex\backend\src\main\java\com\petdex\backend\pet\dto\CreatePetRequest.java">
+</file>
+<file name="C:\Users\muril\OneDrive\Documentos\GitHub\petdex\backend\src\main\java\com\petdex\backend\pet\dto\PetResponse.java">
+</file>
+<file name="C:\Users\muril\OneDrive\Documentos\GitHub\petdex\backend\src\main\java\com\petdex\backend\pet\dto\UpdatePetRequest.java">
+</file>
+<file name="C:\Users\muril\OneDrive\Documentos\GitHub\petdex\backend\src\main\java\com\petdex\backend\pet\entity\AgeUnit.java">
+</file>
+<file name="C:\Users\muril\OneDrive\Documentos\GitHub\petdex\backend\src\main\java\com\petdex\backend\pet\entity\Pet.java">
+<error line="116" column="9" severity="error" message="A estrutura &apos;if&apos; deve utilizar &apos;{}&apos;s." source="com.puppycrawl.tools.checkstyle.checks.blocks.NeedBracesCheck"/>
+</file>
+<file name="C:\Users\muril\OneDrive\Documentos\GitHub\petdex\backend\src\main\java\com\petdex\backend\pet\entity\PetOwner.java">
+</file>
+<file name="C:\Users\muril\OneDrive\Documentos\GitHub\petdex\backend\src\main\java\com\petdex\backend\pet\entity\PetVaccine.java">
+</file>
+<file name="C:\Users\muril\OneDrive\Documentos\GitHub\petdex\backend\src\main\java\com\petdex\backend\pet\entity\Species.java">
+</file>
+<file name="C:\Users\muril\OneDrive\Documentos\GitHub\petdex\backend\src\main\java\com\petdex\backend\pet\entity\Vaccine.java">
+</file>
+<file name="C:\Users\muril\OneDrive\Documentos\GitHub\petdex\backend\src\main\java\com\petdex\backend\pet\repository\PetRepository.java">
+</file>
+<file name="C:\Users\muril\OneDrive\Documentos\GitHub\petdex\backend\src\main\java\com\petdex\backend\pet\repository\VaccineRepository.java">
+</file>
+<file name="C:\Users\muril\OneDrive\Documentos\GitHub\petdex\backend\src\main\java\com\petdex\backend\pet\service\PetService.java">
+<error line="41" column="52" severity="error" message="Evite condicionais inline." source="com.puppycrawl.tools.checkstyle.checks.coding.AvoidInlineConditionalsCheck"/>
+<error line="43" column="56" severity="error" message="Evite condicionais inline." source="com.puppycrawl.tools.checkstyle.checks.coding.AvoidInlineConditionalsCheck"/>
+</file>
+<file name="C:\Users\muril\OneDrive\Documentos\GitHub\petdex\backend\src\main\java\com\petdex\backend\prediction\controller\PredictionController.java">
+</file>
+<file name="C:\Users\muril\OneDrive\Documentos\GitHub\petdex\backend\src\main\java\com\petdex\backend\prediction\dto\PredictionResponse.java">
+</file>
+<file name="C:\Users\muril\OneDrive\Documentos\GitHub\petdex\backend\src\main\java\com\petdex\backend\prediction\service\PredictionService.java">
+</file>
+<file name="C:\Users\muril\OneDrive\Documentos\GitHub\petdex\backend\src\main\resources\application.properties">
+</file>
+</checkstyle>
