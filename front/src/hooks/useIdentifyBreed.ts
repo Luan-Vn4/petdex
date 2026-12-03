@@ -4,9 +4,13 @@ import { errorMessage } from '../api/client'
 import { identifyBreed } from '../api/identifyBreed'
 import { mockIdentifyBreed } from '../api/mockIdentifyBreed'
 import { useDraftStore } from '../stores/draftStore'
+import { isPredictMocked } from './useModels'
 
-/** Com VITE_MOCK_PREDICT=true só a análise da foto é simulada; o resto usa o back. */
-const identify = import.meta.env.VITE_MOCK_PREDICT === 'true' ? mockIdentifyBreed : identifyBreed
+interface IdentifyInput {
+  photo: File
+  /** Id do modelo de IA; sem ele o back usa o recomendado. */
+  model?: string
+}
 
 /** Envia a foto para análise e guarda o resultado no rascunho do pet. */
 export function useIdentifyBreed() {
@@ -14,9 +18,11 @@ export function useIdentifyBreed() {
   const abortController = useRef<AbortController | null>(null)
 
   const mutation = useMutation({
-    mutationFn: (photo: File) => {
+    mutationFn: ({ photo, model }: IdentifyInput) => {
       abortController.current = new AbortController()
-      return identify(photo, abortController.current.signal)
+      const { signal } = abortController.current
+      // Com VITE_MOCK_PREDICT=true só a análise da foto é simulada; o resto usa o back.
+      return isPredictMocked() ? mockIdentifyBreed(photo, signal) : identifyBreed(photo, signal, model)
     },
     onSuccess: setResult,
   })

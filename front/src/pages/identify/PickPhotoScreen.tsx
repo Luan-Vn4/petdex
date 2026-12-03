@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { Button } from '../../components/Button'
+import { ModelPicker } from '../../components/ModelPicker'
 import { PhotoFrame } from '../../components/PhotoFrame'
 import { PhotoPicker } from '../../components/PhotoPicker'
 import { Screen } from '../../components/Screen'
@@ -53,6 +54,7 @@ export function PickPhotoScreen({ onAnalyze }: PickPhotoScreenProps) {
           {photoError}
         </p>
       )}
+      <ModelPicker />
       <p className="help">
         Dica: foto nítida, com o pet inteiro e bem iluminado. Formatos jpg, png ou webp, até 5 MB.
       </p>

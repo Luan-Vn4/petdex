@@ -16,6 +16,8 @@ export type IdentifyResult =
       species: Species
       /** Nenhuma raça passou do limiar de confiança do servidor. */
       lowConfidence: boolean
+      /** Id do modelo que fez a análise (ex.: "cnn"). Ausente na simulação. */
+      model?: string
       predictions: BreedPrediction[]
     }
 

@@ -1,5 +1,6 @@
 import { useNavigate } from 'react-router-dom'
 import { Button } from '../../components/Button'
+import { ModelPicker } from '../../components/ModelPicker'
 import { PhotoFrame } from '../../components/PhotoFrame'
 import { Screen } from '../../components/Screen'
 import { SPECIES_LABEL } from '../../domain/constants'
@@ -10,6 +11,8 @@ interface ResultScreenProps {
   photoUrl: string
   result: IdentifyResult
   onTryAnotherPhoto: () => void
+  /** Analisa a mesma foto com outro modelo, para comparar o top-3. */
+  onChangeModel: (modelId: string) => void
 }
 
 function PredictionList({ predictions }: { predictions: BreedPrediction[] }) {
@@ -38,7 +41,7 @@ function BestGuess({ species, prediction }: { species: Species; prediction: Bree
   )
 }
 
-export function ResultScreen({ photoUrl, result, onTryAnotherPhoto }: ResultScreenProps) {
+export function ResultScreen({ photoUrl, result, onTryAnotherPhoto, onChangeModel }: ResultScreenProps) {
   const navigate = useNavigate()
 
   return (
@@ -80,6 +83,7 @@ export function ResultScreen({ photoUrl, result, onTryAnotherPhoto }: ResultScre
             <BestGuess species={result.species} prediction={result.predictions[0]} />
           )}
           <PredictionList predictions={result.predictions} />
+          <ModelPicker onChange={onChangeModel} />
         </>
       )}
     </Screen>

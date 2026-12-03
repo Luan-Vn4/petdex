@@ -6,6 +6,7 @@ import { apiRequest } from './client'
 export interface PredictionResponseDto {
   requestId?: string | null
   imageId?: string | null
+  model?: string | null
   isPet: boolean
   species: string | null
   lowConfidence: boolean
@@ -24,6 +25,7 @@ export function toIdentifyResult(dto: PredictionResponseDto): IdentifyResult {
     isPet: true,
     species,
     lowConfidence: dto.lowConfidence,
+    ...(dto.model && { model: dto.model }),
     predictions: dto.predictions.map(({ breedId, breed, confidence }) => ({
       breedId,
       breed: breed || breedName(breedId),
@@ -32,9 +34,15 @@ export function toIdentifyResult(dto: PredictionResponseDto): IdentifyResult {
   }
 }
 
-export async function identifyBreed(photo: File, signal?: AbortSignal): Promise<IdentifyResult> {
+/** @param model id do modelo ("cnn", "rnn", "mlp"); sem ele o back usa o recomendado. */
+export async function identifyBreed(
+  photo: File,
+  signal?: AbortSignal,
+  model?: string,
+): Promise<IdentifyResult> {
   const body = new FormData()
   body.append('image', photo)
+  if (model) body.append('model', model)
 
   const dto = await apiRequest<PredictionResponseDto>('/api/v1/predict', {
     method: 'POST',

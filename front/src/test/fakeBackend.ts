@@ -2,6 +2,25 @@ import { vi } from 'vitest'
 import type { PetDto } from '../api/pets'
 import type { VaccineDto } from '../api/vaccines'
 
+/** Top-3 que cada modelo "vê" na foto de teste (ids e nomes de labels.json). */
+const PREDICTIONS: Record<string, { breedId: number; breed: string; confidence: number }[]> = {
+  cnn: [
+    { breedId: 31, breed: 'Shiba Inu', confidence: 0.8 },
+    { breedId: 24, breed: 'Pomeranian', confidence: 0.1 },
+    { breedId: 4, breed: 'Beagle', confidence: 0.03 },
+  ],
+  rnn: [
+    { breedId: 31, breed: 'Shiba Inu', confidence: 0.36 },
+    { breedId: 24, breed: 'Pomeranian', confidence: 0.22 },
+    { breedId: 17, breed: 'Japanese Chin', confidence: 0.07 },
+  ],
+  mlp: [
+    { breedId: 28, breed: 'Saint Bernard', confidence: 0.12 },
+    { breedId: 17, breed: 'Japanese Chin', confidence: 0.07 },
+    { breedId: 35, breed: 'Wheaten Terrier', confidence: 0.07 },
+  ],
+}
+
 /**
  * Imitação em memória do back Spring (rotas /api/v1/...), instalada no lugar do
  * `fetch`. Segue os mesmos formatos de resposta e de erro (`{ code, message }`).
@@ -15,6 +34,11 @@ export function installFakeBackend() {
     { id: 'vac-raiva-cat', name: 'Antirrábica', species: 'CAT' },
   ]
   const requests: { method: string; path: string; body: unknown }[] = []
+  const models = [
+    { id: 'mlp', name: 'MLP', top1Accuracy: 0.12, top3Accuracy: 0.3, speciesAccuracy: 0.63, recommended: false },
+    { id: 'cnn', name: 'CNN', top1Accuracy: 0.45, top3Accuracy: 0.72, speciesAccuracy: 0.88, recommended: true },
+    { id: 'rnn', name: 'RNN', top1Accuracy: 0.28, top3Accuracy: 0.52, speciesAccuracy: 0.79, recommended: false },
+  ]
 
   const json = (status: number, body?: unknown) =>
     new Response(body === undefined ? null : JSON.stringify(body), {
@@ -55,8 +79,20 @@ export function installFakeBackend() {
         ? json(200, authResponse(found))
         : error(401, 'invalid_credentials', 'E-mail ou senha inválidos.')
     }
-    if (url.pathname === '/api/v1/predict') {
-      return error(503, 'model_unavailable', 'O serviço de reconhecimento ainda não está configurado.')
+    if (route === 'GET /api/v1/models') return json(200, models)
+    if (route === 'POST /api/v1/predict') {
+      const model = (body instanceof FormData && String(body.get('model') ?? '')) || 'cnn'
+      const top3 = PREDICTIONS[model]
+      if (!top3) return error(400, 'invalid_model', `Modelo desconhecido: ${model}.`)
+      return json(200, {
+        requestId: 'req-1',
+        imageId: null,
+        model,
+        isPet: true,
+        species: 'DOG',
+        lowConfidence: top3[0].confidence < 0.5,
+        predictions: top3,
+      })
     }
 
     if (!user) return new Response(null, { status: 401 })

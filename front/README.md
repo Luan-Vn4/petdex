@@ -39,11 +39,17 @@ O modelo conhece só as 37 raças de `src/domain/breeds.ts` (25 de cachorro, 12 
 raça de primeira em cerca de 45% das fotos (72% entre as 3 sugestões). Raças fora da lista, como
 Golden Retriever, sempre caem na mais parecida; por isso o formulário deixa trocar a raça.
 
+**Escolha do modelo.** O back tem três modelos treinados (CNN, RNN e MLP). O seletor "Modelo de
+IA" aparece na tela da foto e na de resultado, com a taxa de acerto de cada um; trocar o modelo no
+resultado analisa a mesma foto de novo, para comparar o top-3. A escolha fica salva no navegador
+(`preferencesStore`). Sem escolha, vale o recomendado pelo servidor (CNN).
+
 ### Rotas do back usadas
 
 | Tela | Rota |
 | --- | --- |
-| Identificar raça | `POST /api/v1/predict` (multipart, campo `image`) |
+| Lista de modelos de IA | `GET /api/v1/models` |
+| Identificar raça | `POST /api/v1/predict` (multipart, campos `image` e `model`) |
 | Criar conta / Entrar | `POST /api/v1/auth/register`, `POST /api/v1/auth/login` |
 | Sessão ao abrir o app | `GET /api/v1/auth/me` |
 | Sair | `POST /api/v1/auth/logout` |

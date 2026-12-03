@@ -7,6 +7,7 @@ import { setMockScenario } from './api/mockIdentifyBreed'
 import App from './App'
 import { createQueryClient } from './queryClient'
 import { useAuthStore } from './stores/authStore'
+import { usePreferencesStore } from './stores/preferencesStore'
 import { useDraftStore } from './stores/draftStore'
 import { installFakeBackend } from './test/fakeBackend'
 
@@ -46,10 +47,43 @@ describe('fluxo do app', () => {
     setMockScenario('dog')
     useAuthStore.getState().clearSession()
     useDraftStore.getState().reset()
+    usePreferencesStore.setState({ modelId: null })
   })
 
   afterEach(() => {
     vi.unstubAllGlobals()
+    vi.unstubAllEnvs()
+  })
+
+  it('analisa com o modelo escolhido e permite comparar o top-3 de outro modelo', async () => {
+    vi.stubEnv('VITE_MOCK_PREDICT', 'false')
+    const user = renderApp()
+
+    await sendPhotoFromHome(user)
+    const picker = await screen.findByRole('combobox', { name: /modelo de ia/i })
+    expect(picker).toHaveValue('cnn')
+    expect(within(picker).getAllByRole('option').map((option) => option.textContent)).toEqual([
+      'CNN · rede convolucional · recomendado',
+      'RNN · rede recorrente',
+      'MLP · perceptron multicamadas',
+    ])
+
+    await user.selectOptions(picker, 'rnn')
+    await user.click(screen.getByRole('button', { name: 'Identificar raça' }))
+
+    const top3 = await screen.findByRole('list', { name: 'Raças mais prováveis' }, ANALYSIS_TIMEOUT)
+    expect(within(top3).getAllByRole('listitem').map((item) => item.textContent)).toEqual([
+      expect.stringContaining('Shiba Inu36%'),
+      expect.stringContaining('Pomeranian22%'),
+      expect.stringContaining('Japanese Chin7%'),
+    ])
+    expect(backend.requests.at(-1)).toMatchObject({ path: '/api/v1/predict' })
+    expect((backend.requests.at(-1)!.body as FormData).get('model')).toBe('rnn')
+
+    // Trocar o modelo na tela de resultado analisa a mesma foto de novo.
+    await user.selectOptions(screen.getByRole('combobox', { name: /modelo de ia/i }), 'mlp')
+    expect(await screen.findByText('Saint Bernard', {}, ANALYSIS_TIMEOUT)).toBeInTheDocument()
+    expect(usePreferencesStore.getState().modelId).toBe('mlp')
   })
 
   it('identifica a raça, gera o cartão e salva no back depois de criar conta', async () => {
