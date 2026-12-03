@@ -1,8 +1,19 @@
 package com.petdex.backend.prediction.service;
 
+import ai.onnxruntime.OrtException;
 import com.petdex.backend.exception.ApiException;
 import com.petdex.backend.prediction.dto.PredictionResponse;
+import java.awt.image.BufferedImage;
+import java.io.IOException;
+import java.io.InputStream;
+import java.util.Comparator;
+import java.util.List;
 import java.util.UUID;
+import java.util.stream.IntStream;
+import javax.imageio.ImageIO;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
@@ -10,12 +21,87 @@ import org.springframework.web.multipart.MultipartFile;
 @Service
 public class PredictionService {
 
+    private static final Logger LOGGER = LoggerFactory.getLogger(PredictionService.class);
+    private static final int TOP_K = 3;
+
+    private final BreedClassifier classifier;
+    private final double confidenceThreshold;
+
+    public PredictionService(BreedClassifier classifier,
+            @Value("${app.prediction.confidence-threshold}") double confidenceThreshold) {
+        this.classifier = classifier;
+        this.confidenceThreshold = confidenceThreshold;
+    }
+
     public PredictionResponse predict(MultipartFile image) {
         validateImage(image);
+        if (!classifier.isAvailable()) {
+            throw new ApiException(HttpStatus.SERVICE_UNAVAILABLE, "model_unavailable",
+                    "O serviço de reconhecimento ainda não está configurado.");
+        }
 
-        // A inferência real será conectada quando petdex_models_bundle.zip for disponibilizado.
-        throw new ApiException(HttpStatus.SERVICE_UNAVAILABLE, "model_unavailable",
-                "O serviço de reconhecimento ainda não está configurado.");
+        float[] probabilities;
+        try {
+            probabilities = classifier.classify(readImage(image));
+        } catch (OrtException exception) {
+            LOGGER.error("Falha ao executar o modelo de reconhecimento.", exception);
+            throw new ApiException(HttpStatus.INTERNAL_SERVER_ERROR, "prediction_failed",
+                    "Não foi possível analisar a imagem. Tente novamente.");
+        }
+        return toResponse(probabilities);
+    }
+
+    private PredictionResponse toResponse(float[] probabilities) {
+        List<PredictionResponse.PredictionItem> top = IntStream.range(0, probabilities.length).boxed()
+                .sorted(Comparator.comparingDouble((Integer index) -> probabilities[index]).reversed())
+                .limit(TOP_K)
+                .map(index -> new PredictionResponse.PredictionItem(index, breedOf(index), probabilities[index]))
+                .toList();
+
+        // A espécie é a que soma mais probabilidade entre todas as raças dela.
+        double dogScore = 0;
+        double catScore = 0;
+        for (int index = 0; index < probabilities.length; index++) {
+            BreedClassifier.Label label = classifier.labels().get(index);
+            if (label != null && "CAT".equals(label.species())) {
+                catScore += probabilities[index];
+            } else {
+                dogScore += probabilities[index];
+            }
+        }
+        String species = "DOG";
+        if (catScore > dogScore) {
+            species = "CAT";
+        }
+
+        // O modelo não tem classe "não é pet": toda imagem válida é tratada como pet.
+        boolean lowConfidence = top.get(0).confidence() < confidenceThreshold;
+        return new PredictionResponse(UUID.randomUUID(), null, true, species, lowConfidence, top);
+    }
+
+    private String breedOf(int index) {
+        BreedClassifier.Label label = classifier.labels().get(index);
+        if (label == null) {
+            return "Classe " + index;
+        }
+        return label.breed();
+    }
+
+    private BufferedImage readImage(MultipartFile image) {
+        try (InputStream input = image.getInputStream()) {
+            BufferedImage decoded = ImageIO.read(input);
+            if (decoded == null) {
+                throw invalidImage();
+            }
+            return decoded;
+        } catch (IOException exception) {
+            throw invalidImage();
+        }
+    }
+
+    private static ApiException invalidImage() {
+        return new ApiException(HttpStatus.BAD_REQUEST, "invalid_image",
+                "Não foi possível ler a imagem. Envie um arquivo JPG, PNG ou WebP válido.");
     }
 
     private void validateImage(MultipartFile image) {

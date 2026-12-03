@@ -58,18 +58,29 @@ A API ficará disponível em `http://localhost:8080`.
 | DELETE | `/api/v1/pets/{id}` | Bearer JWT |
 | GET | `/api/v1/catalog/vaccines?species=DOG` | Bearer JWT |
 
-## Estado do reconhecimento
+## Reconhecimento de raças
 
-O endpoint `/api/v1/predict` já valida o tipo e o tamanho do arquivo, mas retorna `503 model_unavailable` até a integração do ONNX Runtime e dos artefatos do treinamento. Isso é intencional: não há inferência simulada.
+`POST /api/v1/predict` (multipart, campo `image`, JPG/PNG/WebP até 5 MB) roda o modelo ONNX
+definido em `MODEL_PATH` (padrão `./models/petdex_cnn.onnx`, o melhor dos três segundo
+`model_config.json`):
 
-Quando o bundle chegar, serão implementados:
-- carregamento do modelo ONNX uma única vez;
-- leitura de `labels.json` e `model_config.json`;
-- pré-processamento RGB 128x128 com normalização ImageNet;
-- inferência, Softmax e classificação Top-3;
-- definição de `species` e `lowConfidence`.
+- o modelo e o `labels.json` são carregados uma única vez, na subida (`BreedClassifier`);
+- a imagem é convertida para RGB 128x128 e normalizada com média/desvio do ImageNet (NCHW);
+- a saída (logits) passa por Softmax e as 3 raças mais prováveis são devolvidas;
+- `species` é a espécie que soma mais probabilidade; `lowConfidence` indica que a 1ª raça ficou
+  abaixo de `CONFIDENCE_THRESHOLD`.
 
-**Limitação do classificador atual:** as 37 classes de raça não incluem uma classe “não é pet”. Para rejeitar fotos sem cães/gatos de forma confiável, será necessário um detector ou classificador adicional. Um limiar de confiança sozinho não resolve esse caso.
+Se o modelo não puder ser carregado, a API sobe mesmo assim e o endpoint responde
+`503 model_unavailable` (o motivo aparece no log).
+
+**ONNX Runtime fixado em 1.20.0:** versões a partir da 1.22 travam no Windows com o
+`msvcp140.dll` 14.36 que vem no JDK 21 (`EXCEPTION_ACCESS_VIOLATION` ao criar o ambiente).
+
+**Limitações do modelo:**
+- conhece apenas as 37 raças do `labels.json` (Oxford-IIIT Pets); outras raças caem na mais parecida;
+- acurácia de ~45% no top-1 e ~72% no top-3;
+- não há classe "não é pet": toda imagem válida recebe uma raça (`isPet` é sempre `true`).
+  Para rejeitar fotos sem cães/gatos será necessário um detector adicional.
 
 ## Observações importantes para a próxima etapa
 

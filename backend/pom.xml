@@ -19,6 +19,10 @@
     <properties>
         <java.version>21</java.version>
         <jjwt.version>0.12.6</jjwt.version>
+        <!-- Versões >= 1.22 travam no Windows com o msvcp140.dll 14.36 que vem no JDK 21
+             (EXCEPTION_ACCESS_VIOLATION ao criar o OrtEnvironment). 1.20.0 funciona. -->
+        <onnxruntime.version>1.20.0</onnxruntime.version>
+        <twelvemonkeys.version>3.15.2</twelvemonkeys.version>
     </properties>
 
     <dependencies>
@@ -60,6 +64,18 @@
             <artifactId>jjwt-jackson</artifactId>
             <version>${jjwt.version}</version>
             <scope>runtime</scope>
+        </dependency>
+
+        <dependency>
+            <groupId>com.microsoft.onnxruntime</groupId>
+            <artifactId>onnxruntime</artifactId>
+            <version>${onnxruntime.version}</version>
+        </dependency>
+        <dependency>
+            <!-- ImageIO não lê WebP sozinho; o front aceita JPG, PNG e WebP. -->
+            <groupId>com.twelvemonkeys.imageio</groupId>
+            <artifactId>imageio-webp</artifactId>
+            <version>${twelvemonkeys.version}</version>
         </dependency>
 
         <dependency>
