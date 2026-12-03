@@ -1,0 +1,243 @@
+.app {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  max-width: 480px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  padding-top: env(safe-area-inset-top, 0px);
+  background:
+    linear-gradient(rgba(6, 8, 20, 0.3), rgba(6, 8, 20, 0.5)),
+    url('../assets/background.jpg') center / cover var(--bg);
+}
+
+/*
+ * Em telas largas (desktop), o app aparece no tamanho de um celular (390x844, como
+ * iPhone 14/15 e a maioria dos Android), centralizado e com moldura de aparelho.
+ * Em celulares de verdade ele continua ocupando a tela inteira.
+ */
+@media (min-width: 520px) {
+  #root {
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    padding: 24px 16px;
+    background: radial-gradient(circle at 50% 35%, #1a1d3d 0%, #05060f 70%);
+  }
+
+  .app {
+    --phone-width: 390px;
+    --phone-height: 844px;
+    flex: none;
+    width: var(--phone-width);
+    max-width: var(--phone-width);
+    height: min(var(--phone-height), 100%);
+    margin: 0;
+    /* Respiro de barra de status e de indicador inicial, para os cantos arredondados não cortarem nada. */
+    padding-top: 14px;
+    padding-bottom: 10px;
+    border-radius: 44px;
+    box-shadow:
+      0 0 0 10px #0d0f1c,
+      0 0 0 11px rgba(255, 180, 150, 0.25),
+      0 30px 90px rgba(80, 90, 200, 0.35);
+  }
+
+  .mock-picker {
+    border-radius: 999px;
+  }
+}
+
+.mock-picker {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: center;
+  padding: 6px 12px;
+  font-size: 0.8rem;
+  color: var(--muted);
+  background: rgba(20, 22, 44, 0.85);
+}
+
+.mock-picker select {
+  min-height: 32px;
+  max-width: 60%;
+  border-radius: 8px;
+  border: 1px solid var(--line);
+  background: var(--surface-solid);
+  color: var(--ink);
+}
+
+/* Barra superior */
+
+.app-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 60px;
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--line);
+  background: var(--glass);
+  backdrop-filter: blur(20px);
+}
+
+.app-bar h1 {
+  flex: 1;
+}
+
+.back-button {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  min-height: 48px;
+  padding: 0 12px 0 6px;
+  border: 0;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.1);
+  font-size: 0.95rem;
+  font-weight: 700;
+}
+
+.text-size-button {
+  min-width: 48px;
+  min-height: 48px;
+  border: 1.5px solid var(--line);
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.1);
+  font-weight: 700;
+}
+
+.text-size-button[aria-pressed='true'] {
+  background: var(--primary);
+  color: var(--primary-ink);
+}
+
+/* Indicador de passos */
+
+.steps {
+  padding: 10px 20px 0;
+}
+
+.steps__segments {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+}
+
+.steps__segment {
+  height: 6px;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.18);
+}
+
+.steps__segment--reached {
+  background: linear-gradient(90deg, #ffb98a, #b9a3ff);
+}
+
+.steps__caption {
+  margin-top: 6px;
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+
+.steps__caption b {
+  color: var(--ink);
+}
+
+/* Corpo, rodapé de ações e abas */
+
+.screen-body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 16px 20px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.actions {
+  display: grid;
+  gap: 8px;
+  padding: 12px 20px;
+  border-top: 1px solid var(--line);
+  background: var(--glass);
+  backdrop-filter: blur(20px);
+}
+
+.tab-bar {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  border-top: 1px solid var(--line);
+  background: var(--glass);
+  backdrop-filter: blur(20px);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+.tab-bar a {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 2px;
+  min-height: 62px;
+  color: var(--muted);
+  font-size: 0.8rem;
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.tab-bar a[aria-current='page'] {
+  color: var(--ink);
+  font-weight: 700;
+  box-shadow: inset 0 3px var(--sun);
+}
+
+/* Tela inicial */
+
+.splash {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.splash__content {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 16px;
+  padding: 16px 20px;
+}
+
+.splash__mascot {
+  width: 132px;
+  height: 132px;
+  border-radius: 38px;
+  object-fit: cover;
+  box-shadow:
+    0 0 0 1px rgba(255, 180, 150, 0.35),
+    0 0 60px rgba(255, 130, 110, 0.35),
+    0 0 90px rgba(100, 130, 255, 0.3);
+  animation: focus-in 1.4s ease-out both;
+}
+
+.splash h1 {
+  font-size: 3.2rem;
+}
+
+.splash__lead {
+  max-width: 28ch;
+  font-size: 1.15rem;
+}
+
+@keyframes focus-in {
+  from {
+    filter: blur(22px);
+    opacity: 0;
+    transform: scale(0.92);
+  }
+}

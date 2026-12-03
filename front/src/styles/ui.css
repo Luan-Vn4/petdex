@@ -1,0 +1,387 @@
+/* Botões */
+
+.btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 52px;
+  padding: 12px 18px;
+  border: 0;
+  border-radius: 16px;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.btn--primary {
+  background: var(--primary-gradient);
+  color: var(--primary-ink);
+  box-shadow: 0 6px 24px rgba(255, 150, 170, 0.25);
+}
+
+.btn--ghost {
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--ink);
+  border: 1.5px solid var(--line);
+}
+
+.btn--sun {
+  background: var(--sun);
+  color: var(--sun-ink);
+}
+
+.btn:disabled {
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--muted);
+  box-shadow: none;
+  cursor: not-allowed;
+}
+
+.link-button {
+  min-height: 44px;
+  padding: 0 6px;
+  border: 0;
+  background: none;
+  font-size: 0.95rem;
+  font-weight: 700;
+  text-decoration: underline;
+}
+
+.button-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+/* Superfícies */
+
+.panel,
+.pet-item,
+.note,
+.fieldset,
+.photo-frame {
+  background: var(--surface);
+  backdrop-filter: blur(14px);
+}
+
+.panel {
+  display: grid;
+  gap: 10px;
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+}
+
+.hero {
+  position: relative;
+  display: grid;
+  gap: 12px;
+  padding: 20px;
+  border-radius: 24px;
+  background: linear-gradient(150deg, rgba(255, 150, 110, 0.3), rgba(110, 130, 255, 0.28));
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 180, 150, 0.4),
+    0 0 40px rgba(120, 130, 255, 0.18);
+  backdrop-filter: blur(16px);
+}
+
+.hero h2,
+.hero p {
+  padding-right: 76px;
+}
+
+.hero__mascot {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  width: 64px;
+  height: 64px;
+  border-radius: 20px;
+  object-fit: cover;
+  box-shadow: 0 0 24px rgba(255, 140, 110, 0.45);
+}
+
+.section {
+  display: grid;
+  gap: 8px;
+}
+
+.note {
+  padding: 12px 14px;
+  border: 1.5px solid var(--line);
+  border-radius: 14px;
+  font-size: 0.95rem;
+}
+
+.note--warning {
+  border-color: var(--warning);
+}
+
+.note--error {
+  border-color: var(--error);
+}
+
+.note--success {
+  border-color: var(--primary);
+}
+
+.chip {
+  display: inline-block;
+  padding: 3px 12px;
+  border-radius: 99px;
+  background: var(--track);
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+.spinner {
+  width: 38px;
+  height: 38px;
+  margin: 6px auto;
+  border: 4px solid var(--track);
+  border-top-color: var(--primary);
+  border-radius: 50%;
+  animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Foto */
+
+.photo-frame {
+  position: relative;
+  flex: none;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  overflow: hidden;
+  border: 2px dashed rgba(255, 255, 255, 0.3);
+  border-radius: 22px;
+  text-align: center;
+}
+
+.photo-frame--large {
+  height: 250px;
+}
+
+.photo-frame--small {
+  height: 170px;
+}
+
+.photo-frame img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.photo-frame b {
+  display: block;
+  font: 800 1.1rem var(--font-display);
+}
+
+/* Resultado da análise */
+
+.result-breed {
+  margin-top: 8px;
+  font: 800 2rem/1.1 var(--font-display);
+  letter-spacing: -0.02em;
+}
+
+.predictions {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.prediction {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 3px 10px;
+  font-size: 0.95rem;
+}
+
+.prediction__track {
+  grid-column: 1 / -1;
+  height: 8px;
+  overflow: hidden;
+  border-radius: 8px;
+  background: var(--track);
+}
+
+.prediction__fill {
+  height: 100%;
+  background: var(--progress-gradient);
+}
+
+/* Lista de pets */
+
+.pet-item {
+  display: grid;
+  grid-template-columns: 56px 1fr auto;
+  gap: 12px;
+  align-items: center;
+  min-height: 68px;
+  padding: 10px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.pet-item img {
+  width: 56px;
+  height: 56px;
+  border-radius: 14px;
+  object-fit: cover;
+}
+
+.pet-list {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Formulários */
+
+.field {
+  display: grid;
+  gap: 4px;
+}
+
+label {
+  font-size: 0.95rem;
+  font-weight: 700;
+}
+
+.tag {
+  font-size: 0.8rem;
+  font-weight: 400;
+  color: var(--muted);
+}
+
+input[type='text'],
+input[type='email'],
+input[type='password'],
+input[type='number'],
+select {
+  width: 100%;
+  min-height: 50px;
+  padding: 10px 14px;
+  border: 1.5px solid var(--line);
+  border-radius: 14px;
+  background: var(--surface);
+  backdrop-filter: blur(14px);
+  color: var(--ink);
+}
+
+input[aria-invalid='true'] {
+  border-color: var(--error);
+  border-width: 2px;
+}
+
+input::placeholder {
+  color: #9593b0;
+}
+
+select option {
+  background: var(--surface-solid);
+  color: var(--ink);
+}
+
+.field-row {
+  display: grid;
+  grid-template-columns: 1fr 120px;
+  gap: 10px;
+}
+
+.field-row--action {
+  grid-template-columns: 1fr auto;
+  align-items: end;
+}
+
+.fieldset {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding: 10px 14px 12px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+}
+
+.fieldset > .link-button {
+  justify-self: start;
+}
+
+.fieldset legend {
+  padding: 0 6px;
+  font: 800 1rem var(--font-display);
+}
+
+.check {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 46px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+input[type='checkbox'] {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  accent-color: var(--primary);
+}
+
+.segmented {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  padding: 4px;
+  border-radius: 14px;
+  background: var(--track);
+}
+
+.segmented button {
+  min-height: 44px;
+  border: 0;
+  border-radius: 11px;
+  background: none;
+  font-size: 0.95rem;
+  font-weight: 700;
+}
+
+.segmented button[aria-pressed='true'] {
+  background: rgba(255, 255, 255, 0.2);
+}
+
+/* Janela "Para salvar, crie uma conta" */
+
+.sheet {
+  gap: 10px;
+  width: 100%;
+  max-width: 480px;
+  margin: auto auto 0;
+  padding: 20px 20px calc(20px + env(safe-area-inset-bottom, 0px));
+  border: 0;
+  border-radius: 26px 26px 0 0;
+  background: var(--surface-solid);
+  color: var(--ink);
+}
+
+.sheet[open] {
+  display: grid;
+}
+
+.sheet::backdrop {
+  background: rgba(0, 0, 0, 0.5);
+}

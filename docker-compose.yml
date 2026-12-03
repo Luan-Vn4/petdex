@@ -1,0 +1,52 @@
+# Petdex em produção: banco + API + app.
+#   cp .env.example .env   (e preencha os segredos)
+#   docker compose up -d --build
+# O app fica em http://localhost (ou na porta FRONT_PORT). Só o front é exposto;
+# o nginx dele encaminha /api para o back pela rede interna.
+#
+# Para desenvolver, use backend/docker-compose.yml (só o banco) + mvn/npm, como nos READMEs.
+
+name: petdex
+
+services:
+  postgres:
+    image: postgres:17
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-petdex}
+      POSTGRES_USER: ${POSTGRES_USER:-petdex}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?defina POSTGRES_PASSWORD no .env}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  backend:
+    build: ./backend
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      DB_URL: jdbc:postgresql://postgres:5432/${POSTGRES_DB:-petdex}
+      DB_USERNAME: ${POSTGRES_USER:-petdex}
+      DB_PASSWORD: ${POSTGRES_PASSWORD:?defina POSTGRES_PASSWORD no .env}
+      JWT_SECRET: ${JWT_SECRET:?defina JWT_SECRET no .env}
+      JWT_EXPIRATION_MS: ${JWT_EXPIRATION_MS:-86400000}
+      CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS:-http://localhost}
+      CONFIDENCE_THRESHOLD: ${CONFIDENCE_THRESHOLD:-0.50}
+      JAVA_OPTS: ${BACKEND_JAVA_OPTS:--XX:MaxRAMPercentage=75}
+
+  front:
+    build: ./front
+    restart: unless-stopped
+    depends_on:
+      - backend
+    ports:
+      - "${FRONT_PORT:-80}:80"
+
+volumes:
+  postgres_data:

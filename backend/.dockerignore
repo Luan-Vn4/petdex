@@ -1,0 +1,7 @@
+target
+uploads
+.env
+*.log
+hs_err_pid*
+.idea
+.vscode
