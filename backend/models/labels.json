@@ -1,0 +1,150 @@
+{
+  "0": {
+    "breed": "Abyssinian",
+    "species": "CAT"
+  },
+  "1": {
+    "breed": "American Bulldog",
+    "species": "DOG"
+  },
+  "2": {
+    "breed": "American Pit Bull Terrier",
+    "species": "DOG"
+  },
+  "3": {
+    "breed": "Basset Hound",
+    "species": "DOG"
+  },
+  "4": {
+    "breed": "Beagle",
+    "species": "DOG"
+  },
+  "5": {
+    "breed": "Bengal",
+    "species": "CAT"
+  },
+  "6": {
+    "breed": "Birman",
+    "species": "CAT"
+  },
+  "7": {
+    "breed": "Bombay",
+    "species": "CAT"
+  },
+  "8": {
+    "breed": "Boxer",
+    "species": "DOG"
+  },
+  "9": {
+    "breed": "British Shorthair",
+    "species": "CAT"
+  },
+  "10": {
+    "breed": "Chihuahua",
+    "species": "DOG"
+  },
+  "11": {
+    "breed": "Egyptian Mau",
+    "species": "CAT"
+  },
+  "12": {
+    "breed": "English Cocker Spaniel",
+    "species": "DOG"
+  },
+  "13": {
+    "breed": "English Setter",
+    "species": "DOG"
+  },
+  "14": {
+    "breed": "German Shorthaired",
+    "species": "DOG"
+  },
+  "15": {
+    "breed": "Great Pyrenees",
+    "species": "DOG"
+  },
+  "16": {
+    "breed": "Havanese",
+    "species": "DOG"
+  },
+  "17": {
+    "breed": "Japanese Chin",
+    "species": "DOG"
+  },
+  "18": {
+    "breed": "Keeshond",
+    "species": "DOG"
+  },
+  "19": {
+    "breed": "Leonberger",
+    "species": "DOG"
+  },
+  "20": {
+    "breed": "Maine Coon",
+    "species": "CAT"
+  },
+  "21": {
+    "breed": "Miniature Pinscher",
+    "species": "DOG"
+  },
+  "22": {
+    "breed": "Newfoundland",
+    "species": "DOG"
+  },
+  "23": {
+    "breed": "Persian",
+    "species": "CAT"
+  },
+  "24": {
+    "breed": "Pomeranian",
+    "species": "DOG"
+  },
+  "25": {
+    "breed": "Pug",
+    "species": "DOG"
+  },
+  "26": {
+    "breed": "Ragdoll",
+    "species": "CAT"
+  },
+  "27": {
+    "breed": "Russian Blue",
+    "species": "CAT"
+  },
+  "28": {
+    "breed": "Saint Bernard",
+    "species": "DOG"
+  },
+  "29": {
+    "breed": "Samoyed",
+    "species": "DOG"
+  },
+  "30": {
+    "breed": "Scottish Terrier",
+    "species": "DOG"
+  },
+  "31": {
+    "breed": "Shiba Inu",
+    "species": "DOG"
+  },
+  "32": {
+    "breed": "Siamese",
+    "species": "CAT"
+  },
+  "33": {
+    "breed": "Sphynx",
+    "species": "CAT"
+  },
+  "34": {
+    "breed": "Staffordshire Bull Terrier",
+    "species": "DOG"
+  },
+  "35": {
+    "breed": "Wheaten Terrier",
+    "species": "DOG"
+  },
+  "36": {
+    "breed": "Yorkshire Terrier",
+    "species": "DOG"
+  }
+}
