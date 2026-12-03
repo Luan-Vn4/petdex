@@ -15,26 +15,29 @@
 }
 
 /*
- * Em telas largas (desktop), o app aparece no tamanho de um celular (390x844, como
- * iPhone 14/15 e a maioria dos Android), centralizado e com moldura de aparelho.
- * Em celulares de verdade ele continua ocupando a tela inteira.
+ * Em telas largas (desktop), o app aparece como um iPhone 14/15 (390x844, também o
+ * tamanho da maioria dos Android): o layout é montado sempre nesse tamanho e, se a
+ * janela for mais baixa, o aparelho inteiro é reduzido com zoom (--phone-scale,
+ * calculado em hooks/usePhoneFrame.ts), como num simulador. Em celulares de verdade
+ * nada disso se aplica: o app ocupa a tela inteira.
  */
 @media (min-width: 520px) {
   #root {
     align-items: center;
-    justify-content: center;
+    /* "safe": se o aparelho não couber, alinha no topo em vez de cortar a parte de cima. */
+    justify-content: safe center;
+    overflow-y: auto;
     gap: 12px;
     padding: 24px 16px;
     background: radial-gradient(circle at 50% 35%, #1a1d3d 0%, #05060f 70%);
   }
 
   .app {
-    --phone-width: 390px;
-    --phone-height: 844px;
     flex: none;
-    width: var(--phone-width);
-    max-width: var(--phone-width);
-    height: min(var(--phone-height), 100%);
+    width: 390px;
+    max-width: none;
+    height: 844px;
+    zoom: var(--phone-scale, 1);
     margin: 0;
     /* Respiro de barra de status e de indicador inicial, para os cantos arredondados não cortarem nada. */
     padding-top: 14px;

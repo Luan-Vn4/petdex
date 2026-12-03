@@ -1,5 +1,7 @@
 .id-card {
   position: relative;
+  /* As regras @container abaixo usam a largura do próprio cartão. */
+  container-type: inline-size;
   flex: none;
   overflow: hidden;
   border-radius: 22px;
@@ -12,11 +14,13 @@
 }
 
 .id-card__body {
+  position: relative;
   display: grid;
   gap: 12px;
   padding: 16px;
 }
 
+/* Selo do Petdex no canto superior direito do cartão. */
 .id-card__stamp {
   position: absolute;
   top: 14px;
@@ -38,10 +42,13 @@
 }
 
 .id-card__identity > div {
-  padding-right: 46px;
+  min-width: 0;
+  /* Reserva o canto do selo (já contando a rotação): o nome nunca passa por baixo dele. */
+  padding-right: 50px;
 }
 
 .id-card__photo {
+  display: block;
   width: 100px;
   height: 120px;
   border-radius: 16px;
@@ -51,7 +58,11 @@
 
 .id-card h2 {
   font-size: 1.6rem;
+  line-height: 1.15;
   color: #fff;
+  /* Quebra entre palavras; se uma palavra sozinha não couber, hifeniza (pt-BR) em vez de cortar. */
+  overflow-wrap: break-word;
+  hyphens: auto;
 }
 
 .id-card__species {
@@ -90,10 +101,45 @@
 
 .id-card__footer {
   display: flex;
+  flex-wrap: wrap;
   justify-content: space-between;
+  gap: 2px 12px;
   padding: 10px 16px;
   background: var(--sun);
   color: var(--sun-ink);
   font-size: 0.82rem;
   font-weight: 700;
+}
+
+/* Código e data nunca se partem; se não couberem lado a lado, vão para linhas separadas. */
+.id-card__footer span {
+  white-space: nowrap;
+}
+
+/* Cartão estreito (celular pequeno ou aparelho reduzido no desktop): foto e nome menores. */
+@container (max-width: 300px) {
+  .id-card__identity {
+    grid-template-columns: 80px 1fr;
+    gap: 12px;
+  }
+
+  .id-card__photo {
+    width: 80px;
+    height: 96px;
+  }
+
+  .id-card h2 {
+    font-size: 1.2rem;
+  }
+
+  .id-card__stamp {
+    top: 10px;
+    right: 10px;
+    width: 34px;
+    height: 34px;
+  }
+
+  .id-card__identity > div {
+    padding-right: 36px;
+  }
 }

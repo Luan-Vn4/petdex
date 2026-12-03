@@ -1,6 +1,7 @@
 import { useEffect } from 'react'
 import { Navigate, Route, Routes } from 'react-router-dom'
 import { MockScenarioPicker } from './components/MockScenarioPicker'
+import { usePhoneFrame } from './hooks/usePhoneFrame'
 import { useRestoreSession } from './hooks/useSession'
 import { AuthPage } from './pages/AuthPage'
 import { CardPage } from './pages/CardPage'
@@ -17,6 +18,7 @@ const LARGE_TEXT_SIZE = '118%'
 export default function App() {
   const largeText = usePreferencesStore((state) => state.largeText)
   useRestoreSession()
+  usePhoneFrame()
 
   useEffect(() => {
     document.documentElement.style.fontSize = largeText ? LARGE_TEXT_SIZE : ''

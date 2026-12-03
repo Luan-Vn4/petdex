@@ -70,12 +70,18 @@
   padding: 14px;
   border: 1px solid var(--line);
   border-radius: 18px;
+  /* E-mails e nomes longos quebram em vez de vazar do card. */
+  overflow-wrap: anywhere;
 }
 
 .hero {
   position: relative;
   display: grid;
-  gap: 12px;
+  /* 1ª linha: título e mascote lado a lado; abaixo, texto e botão na largura toda. */
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  column-gap: 16px;
+  row-gap: 12px;
   padding: 20px;
   border-radius: 24px;
   background: linear-gradient(150deg, rgba(255, 150, 110, 0.3), rgba(110, 130, 255, 0.28));
@@ -85,15 +91,18 @@
   backdrop-filter: blur(16px);
 }
 
-.hero h2,
-.hero p {
-  padding-right: 76px;
+.hero h2 {
+  grid-column: 1;
+  grid-row: 1;
+}
+
+.hero > :not(h2, .hero__mascot) {
+  grid-column: 1 / -1;
 }
 
 .hero__mascot {
-  position: absolute;
-  top: 16px;
-  right: 16px;
+  grid-column: 2;
+  grid-row: 1;
   width: 64px;
   height: 64px;
   border-radius: 20px;
@@ -178,6 +187,8 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
+  /* Ao cortar, prioriza a parte de cima da foto, onde costuma estar a cabeça do pet. */
+  object-position: 50% 25%;
 }
 
 .photo-frame b {
@@ -258,7 +269,8 @@
   gap: 4px;
 }
 
-label {
+label,
+.field__label {
   font-size: 0.95rem;
   font-weight: 700;
 }
@@ -309,6 +321,11 @@ select option {
   align-items: end;
 }
 
+/* Campo com botão ao lado e sem rótulo próprio na linha (ex.: senha + "Mostrar"). */
+.field-row--center {
+  align-items: center;
+}
+
 .fieldset {
   display: grid;
   gap: 4px;
@@ -345,7 +362,9 @@ input[type='checkbox'] {
 
 .segmented {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  /* Uma coluna igual por opção (2 no login, 3 no seletor de modelo). */
+  grid-auto-columns: 1fr;
+  grid-auto-flow: column;
   padding: 4px;
   border-radius: 14px;
   background: var(--track);
@@ -360,7 +379,8 @@ input[type='checkbox'] {
   font-weight: 700;
 }
 
-.segmented button[aria-pressed='true'] {
+.segmented button[aria-pressed='true'],
+.segmented button[aria-checked='true'] {
   background: rgba(255, 255, 255, 0.2);
 }
 
@@ -384,4 +404,15 @@ input[type='checkbox'] {
 
 .sheet::backdrop {
   background: rgba(0, 0, 0, 0.5);
+}
+
+/* No desktop a janela abre dentro do aparelho: mesma largura e encostada na base dele. */
+@media (min-width: 520px) {
+  .sheet {
+    width: 390px;
+    max-width: none;
+    margin: auto auto var(--phone-bottom-gap, 24px);
+    padding-bottom: 28px;
+    border-radius: 26px 26px 44px 44px;
+  }
 }

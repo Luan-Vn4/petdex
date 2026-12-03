@@ -31,12 +31,34 @@ function PredictionList({ predictions }: { predictions: BreedPrediction[] }) {
   )
 }
 
-function BestGuess({ species, prediction }: { species: Species; prediction: BreedPrediction }) {
+interface BestGuessProps {
+  species: Species
+  prediction: BreedPrediction
+  /** Confiança abaixo do limite do servidor: o palpite aparece, mas como incerto. */
+  uncertain: boolean
+}
+
+function BestGuess({ species, prediction, uncertain }: BestGuessProps) {
+  const confidence = formatPercent(prediction.confidence)
   return (
     <div>
       <span className="chip">{SPECIES_LABEL[species]}</span>
+      {uncertain && <p className="muted">Raça mais provável</p>}
       <p className="result-breed">{prediction.breed}</p>
-      <p className="muted">{formatPercent(prediction.confidence)} de confiança</p>
+      <p className="muted">
+        {confidence} de confiança{uncertain && ' (baixa)'}
+      </p>
+    </div>
+  )
+}
+
+/** Aviso de confiança baixa: o palpite continua visível; explica o que fazer em seguida. */
+function LowConfidenceNote() {
+  return (
+    <div className="note note--warning" role="status">
+      <b>Confiança baixa.</b> O modelo ficou dividido entre algumas raças. Confira as outras
+      sugestões abaixo; no próximo passo você pode escolher a raça certa. Uma foto nítida, com o
+      pet de frente e bem iluminado, costuma ajudar.
     </div>
   )
 }
@@ -74,14 +96,12 @@ export function ResultScreen({ photoUrl, result, onTryAnotherPhoto, onChangeMode
 
       {result.isPet && (
         <>
-          {result.lowConfidence ? (
-            <div className="note note--warning">
-              <b>Não tenho certeza.</b> Nenhuma raça teve confiança suficiente. Veja as mais
-              prováveis ou tente uma foto melhor.
-            </div>
-          ) : (
-            <BestGuess species={result.species} prediction={result.predictions[0]} />
-          )}
+          <BestGuess
+            species={result.species}
+            prediction={result.predictions[0]}
+            uncertain={result.lowConfidence}
+          />
+          {result.lowConfidence && <LowConfidenceNote />}
           <PredictionList predictions={result.predictions} />
           <ModelPicker onChange={onChangeModel} />
         </>

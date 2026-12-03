@@ -156,7 +156,7 @@ export function AuthPage() {
           error={errors.password?.message}
         >
           {(a11y) => (
-            <div className="field-row field-row--action">
+            <div className="field-row field-row--action field-row--center">
               <input
                 {...a11y}
                 type={showPassword ? 'text' : 'password'}

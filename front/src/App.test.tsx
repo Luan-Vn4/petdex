@@ -60,15 +60,16 @@ describe('fluxo do app', () => {
     const user = renderApp()
 
     await sendPhotoFromHome(user)
-    const picker = await screen.findByRole('combobox', { name: /modelo de ia/i })
-    expect(picker).toHaveValue('cnn')
-    expect(within(picker).getAllByRole('option').map((option) => option.textContent)).toEqual([
-      'CNN · rede convolucional · recomendado',
-      'RNN · rede recorrente',
-      'MLP · perceptron multicamadas',
+    const picker = await screen.findByRole('radiogroup', { name: /modelo de ia/i })
+    expect(within(picker).getAllByRole('radio').map((option) => option.textContent)).toEqual([
+      'CNN',
+      'RNN',
+      'MLP',
     ])
+    expect(within(picker).getByRole('radio', { name: 'CNN' })).toBeChecked()
+    expect(screen.getByText(/CNN · rede convolucional · recomendado/)).toBeInTheDocument()
 
-    await user.selectOptions(picker, 'rnn')
+    await user.click(within(picker).getByRole('radio', { name: 'RNN' }))
     await user.click(screen.getByRole('button', { name: 'Identificar raça' }))
 
     const top3 = await screen.findByRole('list', { name: 'Raças mais prováveis' }, ANALYSIS_TIMEOUT)
@@ -77,12 +78,16 @@ describe('fluxo do app', () => {
       expect.stringContaining('Pomeranian22%'),
       expect.stringContaining('Japanese Chin7%'),
     ])
+    // RNN deu 36%, abaixo do limite: o palpite aparece mesmo assim, com o aviso de confiança baixa.
+    expect(screen.getByText('36% de confiança (baixa)')).toBeInTheDocument()
+    expect(screen.getByText(/o modelo ficou dividido/i)).toBeInTheDocument()
     expect(backend.requests.at(-1)).toMatchObject({ path: '/api/v1/predict' })
     expect((backend.requests.at(-1)!.body as FormData).get('model')).toBe('rnn')
 
     // Trocar o modelo na tela de resultado analisa a mesma foto de novo.
-    await user.selectOptions(screen.getByRole('combobox', { name: /modelo de ia/i }), 'mlp')
-    expect(await screen.findByText('Saint Bernard', {}, ANALYSIS_TIMEOUT)).toBeInTheDocument()
+    await user.click(screen.getByRole('radio', { name: 'MLP' }))
+    const mlpTop3 = await screen.findByRole('list', { name: 'Raças mais prováveis' }, ANALYSIS_TIMEOUT)
+    expect(await within(mlpTop3).findByText('Saint Bernard', {}, ANALYSIS_TIMEOUT)).toBeInTheDocument()
     expect(usePreferencesStore.getState().modelId).toBe('mlp')
   })
 
@@ -93,6 +98,7 @@ describe('fluxo do app', () => {
     await user.click(await screen.findByRole('button', { name: 'Identificar raça' }))
 
     expect(await screen.findByText('87% de confiança', {}, ANALYSIS_TIMEOUT)).toBeInTheDocument()
+    expect(screen.queryByText(/o modelo ficou dividido/i)).not.toBeInTheDocument()
     await user.click(screen.getByRole('button', { name: 'Continuar: dados do pet' }))
 
     await fillPetForm(user)
@@ -124,6 +130,10 @@ describe('fluxo do app', () => {
       cardFields: ['name', 'age', 'breed', 'vaccines', 'owners'],
     })
     expect(within(screen.getByRole('article')).getByText('PET-00000001')).toBeInTheDocument()
+
+    // A foto escolhida foi enviada ao servidor e o cartão passa a usar a URL dele.
+    expect(backend.pets[0].photoUrl).toBe('/api/v1/photos/pet-1.jpg')
+    expect(backend.requests.some((request) => request.path === '/api/v1/pets/pet-1/photo')).toBe(true)
 
     await user.click(screen.getByRole('link', { name: 'Ver meus pets' }))
     expect(await screen.findByRole('link', { name: /thor/i })).toBeInTheDocument()

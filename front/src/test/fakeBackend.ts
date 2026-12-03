@@ -105,6 +105,16 @@ export function installFakeBackend() {
     if (route === 'GET /api/v1/pets') {
       return json(200, pets.filter((pet) => pet.userId === user.id))
     }
+    const photoRoute = /^POST \/api\/v1\/pets\/([^/]+)\/photo$/.exec(route)
+    if (photoRoute) {
+      const pet = pets.find((saved) => saved.id === photoRoute[1] && saved.userId === user.id)
+      if (!pet) return error(404, 'pet_not_found', 'Pet não encontrado.')
+      if (!(body instanceof FormData) || !(body.get('image') instanceof Blob)) {
+        return error(400, 'invalid_image', 'Envie uma imagem.')
+      }
+      pet.photoUrl = `/api/v1/photos/${pet.id}.jpg`
+      return json(200, pet)
+    }
     if (route === 'POST /api/v1/pets') {
       const pet = {
         id: `pet-${pets.length + 1}`,

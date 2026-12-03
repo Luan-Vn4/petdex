@@ -17,7 +17,7 @@ export function SplashPage() {
         <ButtonLink to="/entrar" state={authState('entrar')} variant="ghost">
           Já tenho conta
         </ButtonLink>
-        <p className="help help--center">Para reconhecer a raça, não precisa de conta.</p>
+        <p className="help help--center">Não precisa de conta para reconhecer a raça.</p>
       </div>
     </main>
   )
