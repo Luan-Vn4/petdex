@@ -28,7 +28,7 @@ DB_URL=jdbc:postgresql://localhost:5433/petdex mvn spring-boot:run
 As configurações padrão permitem executar localmente com o banco do `docker-compose.yml`.
 Para personalizar, exporte as variáveis do `.env.example` no ambiente em que a aplicação será iniciada.
 
-**Importante:** altere `JWT_SECRET` antes de qualquer implantação. O segredo precisa ter pelo menos 32 bytes (Base64 ou texto puro).
+**Importante:** defina `JWT_SECRET` em produção (pelo menos 32 bytes, Base64 ou texto puro). Não há segredo padrão no código: sem a variável, a API gera um segredo aleatório a cada inicialização, o que só serve para desenvolvimento (as sessões caem quando a API reinicia).
 
 Não versione o `.env`: ele está no `.gitignore` e pode conter senhas.
 
