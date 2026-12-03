@@ -38,9 +38,9 @@ public class PetService {
         List<Vaccine> vaccines = resolveVaccines(request.vaccineIds());
         Pet pet = new Pet(user, request.name().trim(), request.ageValue(), request.ageUnit(),
                 request.species(), request.breedId(), generateCardCode(), null);
-        pet.replaceOwners(request.owners() == null ? List.of() : request.owners());
+        pet.replaceOwners(orEmpty(request.owners()));
         pet.replaceVaccines(vaccines);
-        pet.setCardFields(request.cardFields() == null ? List.of() : request.cardFields());
+        pet.setCardFields(orEmpty(request.cardFields()));
         return toResponse(petRepository.save(pet));
     }
 
@@ -89,6 +89,13 @@ public class PetService {
         return vaccines;
     }
 
+    private static <T> List<T> orEmpty(List<T> items) {
+        if (items == null) {
+            return List.of();
+        }
+        return items;
+    }
+
     private String generateCardCode() {
         return "PET-" + UUID.randomUUID().toString().substring(0, 8).toUpperCase();
     }
@@ -100,6 +107,6 @@ public class PetService {
                 pet.getVaccines().stream()
                         .map(item -> new PetResponse.VaccineItem(item.getVaccine().getId(),
                                 item.getVaccine().getName())).toList(),
-                pet.getCardFields(), pet.getCreatedAt());
+                List.copyOf(pet.getCardFields()), pet.getCreatedAt());
     }
 }

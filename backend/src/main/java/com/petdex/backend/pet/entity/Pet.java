@@ -113,7 +113,9 @@ public class Pet {
         if (breedId != null) {
             this.breedId = breedId;
         }
-        if (fields != null) setCardFields(fields);
+        if (fields != null) {
+            setCardFields(fields);
+        }
     }
 
     public UUID getId() { return id; }

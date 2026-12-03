@@ -16,7 +16,8 @@ public class JwtConfig {
         byte[] keyBytes;
         try {
             keyBytes = Decoders.BASE64.decode(secret);
-        } catch (IllegalArgumentException exception) {
+        } catch (RuntimeException exception) {
+            // Segredo que não é Base64 válido (ex.: contém '-') é usado como texto puro.
             keyBytes = secret.getBytes(StandardCharsets.UTF_8);
         }
         if (keyBytes.length < 32) {
