@@ -1,7 +1,0 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<checkstyle version="14.5.0">
-<file name="D:\dev\VS\petdex-backend-wt\backend\src\main\java\com\petdex\backend\config\SecurityConfig.java">
-</file>
-<file name="D:\dev\VS\petdex-backend-wt\backend\src\main\java\com\petdex\backend\pet\service\PetService.java">
-</file>
-</checkstyle>
