@@ -1,0 +1,25 @@
+:root {
+  color-scheme: dark;
+
+  --bg: #080a18;
+  --surface: rgba(20, 22, 44, 0.66);
+  --surface-solid: #14162e;
+  --ink: #f5f3fc;
+  --muted: #b9b7d0;
+  --line: rgba(255, 255, 255, 0.16);
+  --track: rgba(255, 255, 255, 0.09);
+  --glass: rgba(10, 12, 28, 0.55);
+
+  --primary: #ffbf80;
+  --primary-ink: #1c0f26;
+  --primary-gradient: linear-gradient(135deg, #ffcf8a, #ff9fb0 55%, #b9a3ff);
+  --progress-gradient: linear-gradient(90deg, #ff9f7a, #b9a3ff);
+  --sun: #ffd470;
+  --sun-ink: #2a2000;
+
+  --error: #ff9a96;
+  --warning: #ffd88a;
+
+  --font-body: 'DM Sans Variable', system-ui, sans-serif;
+  --font-display: 'Bricolage Grotesque Variable', 'DM Sans Variable', sans-serif;
+}
