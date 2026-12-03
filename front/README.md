@@ -31,9 +31,13 @@ Em `npm run dev` o Vite encaminha tudo que começa com `/api` para `VITE_API_PRO
 | `VITE_API_URL` | Base das chamadas no navegador. Vazia = mesma origem (proxy). Se apontar direto para o back, adicione a origem do front em `CORS_ALLOWED_ORIGINS` no back. |
 | `VITE_MOCK_PREDICT` | `true` simula **só** a análise da foto. Contas, pets e vacinas sempre vão ao back. |
 
-O back ainda responde `503 model_unavailable` em `/api/v1/predict` (modelo não ligado), por isso
-`VITE_MOCK_PREDICT=true` em desenvolvimento: aparece uma barra no topo para escolher o resultado
-simulado. Quando o modelo estiver pronto, use `false`.
+Por padrão o reconhecimento é real: o back roda o modelo `petdex_cnn.onnx`. Com
+`VITE_MOCK_PREDICT=true` a análise passa a ser simulada (aparece uma barra no topo para escolher o
+resultado), o que serve para mexer no front sem o back rodando.
+
+O modelo conhece só as 37 raças de `src/domain/breeds.ts` (25 de cachorro, 12 de gato) e acerta a
+raça de primeira em cerca de 45% das fotos (72% entre as 3 sugestões). Raças fora da lista, como
+Golden Retriever, sempre caem na mais parecida; por isso o formulário deixa trocar a raça.
 
 ### Rotas do back usadas
 

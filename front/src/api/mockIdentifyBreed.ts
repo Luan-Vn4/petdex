@@ -66,8 +66,8 @@ function wait(ms: number, signal?: AbortSignal): Promise<void> {
 }
 
 /**
- * Substitui `identifyBreed` enquanto o back não tem o modelo ligado
- * (`/api/v1/predict` responde 503). Contas e pets continuam indo ao back.
+ * Substitui `identifyBreed` quando VITE_MOCK_PREDICT=true, para testar o front
+ * sem o modelo do back. Contas e pets continuam indo ao back.
  */
 export async function mockIdentifyBreed(_photo: File, signal?: AbortSignal): Promise<IdentifyResult> {
   await wait(MOCK_DELAY_MS, signal)
