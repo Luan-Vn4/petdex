@@ -6,6 +6,8 @@ import java.util.UUID;
 public record PredictionResponse(
         UUID requestId,
         UUID imageId,
+        /** Id do modelo usado na análise (ex.: "cnn"). */
+        String model,
         boolean isPet,
         String species,
         boolean lowConfidence,

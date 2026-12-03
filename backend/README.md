@@ -50,6 +50,7 @@ A API ficará disponível em `http://localhost:8080`.
 | POST | `/api/v1/auth/login` | Não |
 | GET | `/api/v1/auth/me` | Bearer JWT |
 | POST | `/api/v1/auth/logout` | Bearer JWT |
+| GET | `/api/v1/models` | Não |
 | POST | `/api/v1/predict` | Não |
 | POST | `/api/v1/pets` | Bearer JWT |
 | GET | `/api/v1/pets` | Bearer JWT |
@@ -60,17 +61,27 @@ A API ficará disponível em `http://localhost:8080`.
 
 ## Reconhecimento de raças
 
-`POST /api/v1/predict` (multipart, campo `image`, JPG/PNG/WebP até 5 MB) roda o modelo ONNX
-definido em `MODEL_PATH` (padrão `./models/petdex_cnn.onnx`, o melhor dos três segundo
-`model_config.json`):
+Há três modelos treinados com os mesmos dados, todos listados em `models/model_config.json`
+(caminho configurável por `MODEL_CONFIG_PATH`):
 
-- o modelo e o `labels.json` são carregados uma única vez, na subida (`BreedClassifier`);
-- a imagem é convertida para RGB 128x128 e normalizada com média/desvio do ImageNet (NCHW);
+| id | Arquitetura | Top-1 | Top-3 | Espécie |
+|---|---|---|---|---|
+| `cnn` (recomendado) | Rede convolucional | 45% | 72% | 88% |
+| `rnn` | Rede recorrente | 28% | 52% | 79% |
+| `mlp` | Perceptron multicamadas | 12% | 30% | 63% |
+
+- `GET /api/v1/models` lista os modelos carregados com essas métricas e qual é o recomendado;
+- `POST /api/v1/predict` (multipart, campo `image`, JPG/PNG/WebP até 5 MB) aceita o campo opcional
+  `model` (`cnn`, `rnn` ou `mlp`); sem ele usa o recomendado. Modelo desconhecido → `400 invalid_model`.
+  A resposta traz o `model` usado;
+- todos os modelos e o `labels.json` são carregados uma única vez, na subida (`BreedClassifier`);
+- a imagem é redimensionada e normalizada conforme o `input_contract` do config (RGB 128x128,
+  média/desvio do ImageNet, NCHW);
 - a saída (logits) passa por Softmax e as 3 raças mais prováveis são devolvidas;
 - `species` é a espécie que soma mais probabilidade; `lowConfidence` indica que a 1ª raça ficou
   abaixo de `CONFIDENCE_THRESHOLD`.
 
-Se o modelo não puder ser carregado, a API sobe mesmo assim e o endpoint responde
+Se nenhum modelo puder ser carregado, a API sobe mesmo assim e o endpoint responde
 `503 model_unavailable` (o motivo aparece no log).
 
 **ONNX Runtime fixado em 1.20.0:** versões a partir da 1.22 travam no Windows com o

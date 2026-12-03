@@ -2,6 +2,7 @@ package com.petdex.backend.prediction.service;
 
 import ai.onnxruntime.OrtException;
 import com.petdex.backend.exception.ApiException;
+import com.petdex.backend.prediction.dto.ModelResponse;
 import com.petdex.backend.prediction.dto.PredictionResponse;
 import java.awt.image.BufferedImage;
 import java.io.IOException;
@@ -33,25 +34,39 @@ public class PredictionService {
         this.confidenceThreshold = confidenceThreshold;
     }
 
-    public PredictionResponse predict(MultipartFile image) {
+    public List<ModelResponse> models() {
+        return classifier.models();
+    }
+
+    /** @param modelId id do modelo ("cnn", "mlp", "rnn"); nulo ou vazio usa o recomendado. */
+    public PredictionResponse predict(MultipartFile image, String modelId) {
         validateImage(image);
         if (!classifier.isAvailable()) {
             throw new ApiException(HttpStatus.SERVICE_UNAVAILABLE, "model_unavailable",
                     "O serviço de reconhecimento ainda não está configurado.");
         }
+        ModelResponse model = resolveModel(modelId);
 
         float[] probabilities;
         try {
-            probabilities = classifier.classify(readImage(image));
+            probabilities = classifier.classify(model.id(), readImage(image));
         } catch (OrtException exception) {
             LOGGER.error("Falha ao executar o modelo de reconhecimento.", exception);
             throw new ApiException(HttpStatus.INTERNAL_SERVER_ERROR, "prediction_failed",
                     "Não foi possível analisar a imagem. Tente novamente.");
         }
-        return toResponse(probabilities);
+        return toResponse(model, probabilities);
     }
 
-    private PredictionResponse toResponse(float[] probabilities) {
+    private ModelResponse resolveModel(String modelId) {
+        if (modelId == null || modelId.isBlank()) {
+            return classifier.findModel(classifier.defaultModelId()).orElseThrow();
+        }
+        return classifier.findModel(modelId.trim()).orElseThrow(() -> new ApiException(HttpStatus.BAD_REQUEST,
+                "invalid_model", "Modelo desconhecido: " + modelId + ". Consulte GET /api/v1/models."));
+    }
+
+    private PredictionResponse toResponse(ModelResponse model, float[] probabilities) {
         List<PredictionResponse.PredictionItem> top = IntStream.range(0, probabilities.length).boxed()
                 .sorted(Comparator.comparingDouble((Integer index) -> probabilities[index]).reversed())
                 .limit(TOP_K)
@@ -76,7 +91,7 @@ public class PredictionService {
 
         // O modelo não tem classe "não é pet": toda imagem válida é tratada como pet.
         boolean lowConfidence = top.get(0).confidence() < confidenceThreshold;
-        return new PredictionResponse(UUID.randomUUID(), null, true, species, lowConfidence, top);
+        return new PredictionResponse(UUID.randomUUID(), null, model.id(), true, species, lowConfidence, top);
     }
 
     private String breedOf(int index) {

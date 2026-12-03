@@ -41,6 +41,7 @@ public class SecurityConfig {
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers("/api/v1/auth/register", "/api/v1/auth/login").permitAll()
                         .requestMatchers(HttpMethod.POST, "/api/v1/predict").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/api/v1/models").permitAll()
                         .requestMatchers("/error").permitAll()
                         .anyRequest().authenticated())
                 // Sem token ou token inválido: 401 no mesmo formato de ApiError (o padrão seria 403 sem corpo).
