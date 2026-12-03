@@ -1,17 +1,14 @@
 package com.petdex.backend.prediction.service;
 
 import ai.onnxruntime.OrtException;
+import com.petdex.backend.common.ImageUploads;
 import com.petdex.backend.exception.ApiException;
 import com.petdex.backend.prediction.dto.ModelResponse;
 import com.petdex.backend.prediction.dto.PredictionResponse;
-import java.awt.image.BufferedImage;
-import java.io.IOException;
-import java.io.InputStream;
 import java.util.Comparator;
 import java.util.List;
 import java.util.UUID;
 import java.util.stream.IntStream;
-import javax.imageio.ImageIO;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
@@ -40,7 +37,7 @@ public class PredictionService {
 
     /** @param modelId id do modelo ("cnn", "mlp", "rnn"); nulo ou vazio usa o recomendado. */
     public PredictionResponse predict(MultipartFile image, String modelId) {
-        validateImage(image);
+        ImageUploads.validate(image);
         if (!classifier.isAvailable()) {
             throw new ApiException(HttpStatus.SERVICE_UNAVAILABLE, "model_unavailable",
                     "O serviço de reconhecimento ainda não está configurado.");
@@ -49,7 +46,7 @@ public class PredictionService {
 
         float[] probabilities;
         try {
-            probabilities = classifier.classify(model.id(), readImage(image));
+            probabilities = classifier.classify(model.id(), ImageUploads.read(image));
         } catch (OrtException exception) {
             LOGGER.error("Falha ao executar o modelo de reconhecimento.", exception);
             throw new ApiException(HttpStatus.INTERNAL_SERVER_ERROR, "prediction_failed",
@@ -100,39 +97,5 @@ public class PredictionService {
             return "Classe " + index;
         }
         return label.breed();
-    }
-
-    private BufferedImage readImage(MultipartFile image) {
-        try (InputStream input = image.getInputStream()) {
-            BufferedImage decoded = ImageIO.read(input);
-            if (decoded == null) {
-                throw invalidImage();
-            }
-            return decoded;
-        } catch (IOException exception) {
-            throw invalidImage();
-        }
-    }
-
-    private static ApiException invalidImage() {
-        return new ApiException(HttpStatus.BAD_REQUEST, "invalid_image",
-                "Não foi possível ler a imagem. Envie um arquivo JPG, PNG ou WebP válido.");
-    }
-
-    private void validateImage(MultipartFile image) {
-        if (image == null || image.isEmpty()) {
-            throw new ApiException(HttpStatus.BAD_REQUEST, "invalid_image", "Envie uma imagem para análise.");
-        }
-        if (image.getSize() > 5L * 1024 * 1024) {
-            throw new ApiException(HttpStatus.PAYLOAD_TOO_LARGE, "file_too_large",
-                    "A imagem deve possuir no máximo 5 MB.");
-        }
-        String contentType = image.getContentType();
-        if (contentType == null || !(contentType.equalsIgnoreCase("image/jpeg")
-                || contentType.equalsIgnoreCase("image/png")
-                || contentType.equalsIgnoreCase("image/webp"))) {
-            throw new ApiException(HttpStatus.UNSUPPORTED_MEDIA_TYPE, "unsupported_media_type",
-                    "Formato não suportado. Envie JPG, PNG ou WebP.");
-        }
     }
 }

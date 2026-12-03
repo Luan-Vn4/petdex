@@ -15,7 +15,10 @@ RUN mvn -q -B -DskipTests package
 FROM eclipse-temurin:21-jre
 WORKDIR /app
 
-RUN useradd --system --uid 1001 --home /app petdex
+# Pasta das fotos dos pets (volume no compose), gravável pelo usuário da aplicação.
+RUN useradd --system --uid 1001 --home /app petdex \
+    && mkdir -p /app/uploads \
+    && chown petdex /app/uploads
 
 COPY --from=build /build/target/backend-*.jar app.jar
 COPY models models

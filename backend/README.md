@@ -57,6 +57,8 @@ A API ficará disponível em `http://localhost:8080`.
 | GET | `/api/v1/pets/{id}` | Bearer JWT |
 | PATCH | `/api/v1/pets/{id}` | Bearer JWT |
 | DELETE | `/api/v1/pets/{id}` | Bearer JWT |
+| POST | `/api/v1/pets/{id}/photo` | Bearer JWT |
+| GET | `/api/v1/photos/{arquivo}` | Não |
 | GET | `/api/v1/catalog/vaccines?species=DOG` | Bearer JWT |
 
 ## Reconhecimento de raças
@@ -96,7 +98,7 @@ Se nenhum modelo puder ser carregado, a API sobe mesmo assim e o endpoint respon
 ## Observações importantes para a próxima etapa
 
 1. O `POST /api/v1/auth/logout` é apenas um endpoint de encerramento no cliente. Como o JWT é stateless, o token emitido continua válido até expirar. Para invalidação imediata, será necessário implementar revogação ou refresh tokens.
-2. O cadastro de pet já persiste dados, proprietários, vacinas e campos do cartão. A associação com a foto (`imageId`) será conectada quando implementarmos o armazenamento de imagens e o fluxo de predição.
+2. A foto do pet é enviada depois de criar o pet, em `POST /api/v1/pets/{id}/photo` (multipart, campo `image`, JPG/PNG/WebP até 5 MB). Ela é gravada em `UPLOAD_DIRECTORY` com nome aleatório e servida em `GET /api/v1/photos/{arquivo}`, que é público porque um `<img>` não envia o token (o nome é um UUID, impossível de adivinhar). Trocar a foto ou apagar o pet remove o arquivo antigo. No Docker a pasta fica no volume `uploads`.
 3. `breedId` neste scaffold representa o índice da classe do modelo. Precisamos confirmar o catálogo e os nomes definitivos ao receber `labels.json`.
 4. `spring.jpa.hibernate.ddl-auto=update` é adequado apenas ao desenvolvimento inicial. Antes de produção, migraremos o esquema para Flyway ou Liquibase.
 5. O catálogo de vacinas é populado na primeira execução (`VaccineCatalogSeeder`, só quando a tabela está vazia) com as mesmas vacinas exibidas no front. Os dados ainda precisam de revisão veterinária.

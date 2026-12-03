@@ -13,6 +13,7 @@ import com.petdex.backend.pet.repository.VaccineRepository;
 import java.util.List;
 import java.util.UUID;
 import java.util.stream.Collectors;
+import org.springframework.web.multipart.MultipartFile;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -23,12 +24,14 @@ public class PetService {
     private final PetRepository petRepository;
     private final UserRepository userRepository;
     private final VaccineRepository vaccineRepository;
+    private final PhotoStorage photoStorage;
 
     public PetService(PetRepository petRepository, UserRepository userRepository,
-            VaccineRepository vaccineRepository) {
+            VaccineRepository vaccineRepository, PhotoStorage photoStorage) {
         this.petRepository = petRepository;
         this.userRepository = userRepository;
         this.vaccineRepository = vaccineRepository;
+        this.photoStorage = photoStorage;
     }
 
     @Transactional
@@ -68,9 +71,22 @@ public class PetService {
         return toResponse(petRepository.save(pet));
     }
 
+    /** Grava a foto do pet (substitui e apaga a anterior, se houver). */
+    @Transactional
+    public PetResponse updatePhoto(UUID userId, UUID petId, MultipartFile image) {
+        Pet pet = findOwnedPet(userId, petId);
+        String previous = pet.getPhotoUrl();
+        pet.setPhotoUrl(photoStorage.store(image));
+        PetResponse response = toResponse(petRepository.save(pet));
+        photoStorage.delete(previous);
+        return response;
+    }
+
     @Transactional
     public void delete(UUID userId, UUID petId) {
-        petRepository.delete(findOwnedPet(userId, petId));
+        Pet pet = findOwnedPet(userId, petId);
+        petRepository.delete(pet);
+        photoStorage.delete(pet.getPhotoUrl());
     }
 
     private Pet findOwnedPet(UUID userId, UUID petId) {

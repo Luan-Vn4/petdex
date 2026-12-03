@@ -95,6 +95,10 @@ public class Pet {
         items.forEach(vaccine -> vaccines.add(new PetVaccine(this, vaccine)));
     }
 
+    public void setPhotoUrl(String photoUrl) {
+        this.photoUrl = photoUrl;
+    }
+
     public void setCardFields(List<String> fields) {
         cardFields.clear();
         cardFields.addAll(fields);

@@ -39,6 +39,10 @@ services:
       CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS:-http://localhost}
       CONFIDENCE_THRESHOLD: ${CONFIDENCE_THRESHOLD:-0.50}
       JAVA_OPTS: ${BACKEND_JAVA_OPTS:--XX:MaxRAMPercentage=75}
+      UPLOAD_DIRECTORY: /app/uploads
+    volumes:
+      # Fotos dos pets: sobrevivem a recriar o container.
+      - uploads:/app/uploads
 
   front:
     build: ./front
@@ -50,3 +54,4 @@ services:
 
 volumes:
   postgres_data:
+  uploads:
