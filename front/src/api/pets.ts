@@ -1,8 +1,7 @@
 import { CARD_FIELDS } from '../domain/constants'
 import type { AgeUnit, CardField, Pet } from '../domain/types'
 import { breedName } from '../domain/breeds'
-import { recallPhoto } from '../lib/photoCache'
-import { apiRequest } from './client'
+import { apiRequest, apiUrl } from './client'
 
 type AgeUnitDto = 'MONTHS' | 'YEARS'
 
@@ -44,7 +43,8 @@ export function toPet(dto: PetDto): Pet {
   return {
     id: dto.id,
     species: dto.species === 'CAT' ? 'cat' : 'dog',
-    photoUrl: dto.photoUrl ?? recallPhoto(dto.id),
+    // Caminho relativo do back (/api/v1/photos/...); vazio = sem foto (o cartão mostra o mascote).
+    photoUrl: dto.photoUrl ? apiUrl(dto.photoUrl) : '',
     name: dto.name,
     ageValue: dto.ageValue,
     ageUnit: AGE_UNIT_FROM_DTO[dto.ageUnit] ?? 'anos',
@@ -81,4 +81,11 @@ export function updatePet(token: string, id: string, body: PetRequestDto) {
   // A espécie não muda depois de criado; o PATCH não a aceita.
   const { species: _species, ...changes } = body
   return apiRequest<PetDto>(`/api/v1/pets/${id}`, { method: 'PATCH', token, body: changes })
+}
+
+/** Envia a foto do pet (JPG, PNG ou WebP, até 5 MB). Devolve o pet com a nova `photoUrl`. */
+export function uploadPetPhoto(token: string, id: string, photo: Blob) {
+  const body = new FormData()
+  body.append('image', photo, 'foto')
+  return apiRequest<PetDto>(`/api/v1/pets/${id}/photo`, { method: 'POST', token, body })
 }

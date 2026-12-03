@@ -21,6 +21,7 @@ function DraftCardScreen({ card }: { card: Pet }) {
   const [gateOpen, setGateOpen] = useState(false)
   const savePet = useSavePet()
   const missingVaccines = savePet.data?.missingVaccines ?? []
+  const photoFailed = savePet.data?.photoFailed ?? false
 
   const { mutate } = savePet
   const save = () => mutate(card, { onSuccess: ({ pet }) => markSaved(pet) })
@@ -71,6 +72,11 @@ function DraftCardScreen({ card }: { card: Pet }) {
         <div className="note note--warning" role="status">
           Estas vacinas não estão no catálogo do servidor e não foram salvas:{' '}
           {missingVaccines.join(', ')}.
+        </div>
+      )}
+      {isSaved && photoFailed && (
+        <div className="note note--warning" role="status">
+          O pet foi salvo, mas a foto não pôde ser enviada. Gere o cartão de novo para tentar outra vez.
         </div>
       )}
       {savePet.isError && (

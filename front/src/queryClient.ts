@@ -1,6 +1,5 @@
 import { QueryCache, QueryClient } from '@tanstack/react-query'
 import { ApiError, isUnauthorized } from './api/client'
-import { forgetPhotos } from './lib/photoCache'
 import { useAuthStore } from './stores/authStore'
 
 /** Token recusado pelo servidor (expirou, usuário apagado...): encerra a sessão local. */
@@ -8,7 +7,6 @@ export function endSession(queryClient: QueryClient) {
   useAuthStore.getState().clearSession()
   queryClient.removeQueries({ queryKey: ['pets'] })
   queryClient.removeQueries({ queryKey: ['vaccines'] })
-  forgetPhotos()
 }
 
 export function createQueryClient() {

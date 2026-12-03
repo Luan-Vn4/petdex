@@ -19,3 +19,11 @@ export function readAsDataUrl(file: File): Promise<string> {
     reader.readAsDataURL(file)
   })
 }
+
+/** Converte a data URL da foto escolhida de volta em arquivo, para enviar ao servidor. */
+export function dataUrlToBlob(dataUrl: string): Blob {
+  const [header, data] = dataUrl.split(',')
+  const type = /^data:([^;]+)/.exec(header)?.[1] ?? 'application/octet-stream'
+  const bytes = Uint8Array.from(atob(data), (char) => char.charCodeAt(0))
+  return new Blob([bytes], { type })
+}

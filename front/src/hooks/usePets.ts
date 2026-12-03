@@ -1,9 +1,9 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { ApiError, isUnauthorized } from '../api/client'
-import { createPet, listPets, toPet, toPetRequest, updatePet } from '../api/pets'
+import { createPet, listPets, toPet, toPetRequest, updatePet, uploadPetPhoto } from '../api/pets'
 import { resolveVaccineIds } from '../api/vaccines'
 import type { Pet } from '../domain/types'
-import { rememberPhoto } from '../lib/photoCache'
+import { dataUrlToBlob } from '../lib/photo'
 import { endSession } from '../queryClient'
 import { useAuthStore } from '../stores/authStore'
 import { vaccinesQuery } from './useVaccines'
@@ -26,6 +26,8 @@ export interface SavePetResult {
   pet: Pet
   /** Vacinas marcadas que não existem no catálogo do servidor e ficaram de fora. */
   missingVaccines: string[]
+  /** O pet foi salvo, mas a foto não pôde ser enviada (o cartão fica com o mascote). */
+  photoFailed: boolean
 }
 
 /** Cria o pet no servidor, ou atualiza se o cartão já foi salvo antes (tem `cardCode`). */
@@ -44,11 +46,21 @@ export function useSavePet() {
       const vaccines = resolveVaccineIds(card.vaccines, catalog)
       const body = toPetRequest(card, vaccines.ids)
 
-      const dto = card.cardCode
+      let dto = card.cardCode
         ? await updatePet(token, card.id, body)
         : await createPet(token, body)
-      rememberPhoto(dto.id, card.photoUrl)
-      return { pet: toPet(dto), missingVaccines: vaccines.missing }
+
+      // A foto ainda local (data URL) vai para o servidor; uma já salva (URL do back) fica como está.
+      let photoFailed = false
+      if (card.photoUrl.startsWith('data:')) {
+        try {
+          dto = await uploadPetPhoto(token, dto.id, dataUrlToBlob(card.photoUrl))
+        } catch (error) {
+          if (isUnauthorized(error)) throw error
+          photoFailed = true
+        }
+      }
+      return { pet: toPet(dto), missingVaccines: vaccines.missing, photoFailed }
     },
     onSuccess: ({ pet }) => {
       queryClient.setQueryData<Pet[]>(petsKey(userId), (pets) =>

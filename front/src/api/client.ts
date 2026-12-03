@@ -4,6 +4,9 @@
  */
 const API_URL = (import.meta.env.VITE_API_URL ?? '').replace(/\/+$/, '')
 
+/** URL completa de um caminho do back (ex.: a foto "/api/v1/photos/x.jpg"). */
+export const apiUrl = (path: string) => `${API_URL}${path}`
+
 /** Erro no formato do back (`ApiError`: code + message), ou de rede (status 0). */
 export class ApiError extends Error {
   readonly status: number
