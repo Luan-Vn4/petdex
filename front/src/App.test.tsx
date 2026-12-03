@@ -13,11 +13,11 @@ import { installFakeBackend } from './test/fakeBackend'
 
 const ANALYSIS_TIMEOUT = { timeout: 4000 }
 
-function renderApp() {
+function renderApp(initialPath = '/') {
   const user = userEvent.setup()
   render(
     <QueryClientProvider client={createQueryClient()}>
-      <MemoryRouter initialEntries={['/']}>
+      <MemoryRouter initialEntries={[initialPath]}>
         <App />
       </MemoryRouter>
     </QueryClientProvider>,
@@ -178,5 +178,55 @@ describe('fluxo do app', () => {
     setMockScenario('dog')
     await user.click(screen.getByRole('button', { name: 'Tentar de novo' }))
     expect(await screen.findByText('87% de confiança', {}, ANALYSIS_TIMEOUT)).toBeInTheDocument()
+  })
+
+  it('edita um pet salvo (tira um dono, marca uma vacina) e depois exclui', async () => {
+    backend.users.push({ id: 'user-1', name: 'Ana', email: 'ana@email.com', password: '12345678' })
+    backend.pets.push({
+      id: 'pet-1',
+      userId: 'user-1',
+      name: 'Thor',
+      ageValue: 2,
+      ageUnit: 'YEARS',
+      species: 'DOG',
+      breedId: 4,
+      cardCode: 'PET-00000001',
+      photoUrl: null,
+      owners: ['Ana', 'Bia'],
+      vaccines: [],
+      cardFields: ['name', 'age', 'breed', 'vaccines', 'owners'],
+      createdAt: new Date().toISOString(),
+    })
+    useAuthStore.setState({
+      token: 'token-user-1',
+      user: { id: 'user-1', name: 'Ana', email: 'ana@email.com' },
+      expiresAt: Date.now() + 60_000,
+    })
+    const user = renderApp('/pets/pet-1')
+
+    const card = await screen.findByRole('article', { name: /thor/i })
+    expect(within(card).getByText('Ana, Bia')).toBeInTheDocument()
+
+    await user.click(screen.getByRole('link', { name: 'Editar cartão' }))
+    expect(await screen.findByLabelText(/nome do pet/i)).toHaveValue('Thor')
+    await user.click(screen.getByRole('button', { name: 'Remover dono 2' }))
+    await user.click(await screen.findByLabelText('Antirrábica'))
+    await user.click(screen.getByRole('button', { name: 'Salvar alterações' }))
+
+    expect(await screen.findByText('Alterações salvas.')).toBeInTheDocument()
+    expect(backend.requests.some((request) => request.method === 'PATCH')).toBe(true)
+    expect(backend.pets[0]).toMatchObject({
+      owners: ['Ana'],
+      vaccines: [{ id: 'vac-raiva-dog', name: 'Antirrábica' }],
+    })
+    const updated = await screen.findByRole('article', { name: /thor/i })
+    expect(within(updated).getByText('Ana')).toBeInTheDocument()
+
+    await user.click(screen.getByRole('button', { name: 'Excluir pet' }))
+    const dialog = await screen.findByRole('dialog', { name: 'Excluir Thor?' })
+    await user.click(within(dialog).getByRole('button', { name: 'Excluir pet' }))
+
+    expect(await screen.findByText(/nenhum pet salvo ainda/i)).toBeInTheDocument()
+    expect(backend.pets).toHaveLength(0)
   })
 })

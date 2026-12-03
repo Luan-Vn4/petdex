@@ -1,7 +1,7 @@
 import type { ButtonHTMLAttributes } from 'react'
 import { Link, type LinkProps } from 'react-router-dom'
 
-type Variant = 'primary' | 'ghost' | 'sun'
+type Variant = 'primary' | 'ghost' | 'sun' | 'danger'
 
 const classNameFor = (variant: Variant) => `btn btn--${variant}`
 

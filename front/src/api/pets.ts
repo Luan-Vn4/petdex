@@ -89,3 +89,6 @@ export function uploadPetPhoto(token: string, id: string, photo: Blob) {
   body.append('image', photo, 'foto')
   return apiRequest<PetDto>(`/api/v1/pets/${id}/photo`, { method: 'POST', token, body })
 }
+
+export const deletePet = (token: string, id: string) =>
+  apiRequest<void>(`/api/v1/pets/${id}`, { method: 'DELETE', token })

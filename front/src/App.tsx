@@ -5,6 +5,7 @@ import { usePhoneFrame } from './hooks/usePhoneFrame'
 import { useRestoreSession } from './hooks/useSession'
 import { AuthPage } from './pages/AuthPage'
 import { CardPage } from './pages/CardPage'
+import { EditPetPage } from './pages/EditPetPage'
 import { HomePage } from './pages/HomePage'
 import { IdentifyPage } from './pages/IdentifyPage'
 import { PetFormPage } from './pages/PetFormPage'
@@ -35,6 +36,7 @@ export default function App() {
           <Route path="/dados" element={<PetFormPage />} />
           <Route path="/cartao" element={<CardPage />} />
           <Route path="/pets/:petId" element={<PetPage />} />
+          <Route path="/pets/:petId/editar" element={<EditPetPage />} />
           <Route path="/entrar" element={<AuthPage />} />
           <Route path="/perfil" element={<ProfilePage />} />
           <Route path="*" element={<Navigate to="/" replace />} />

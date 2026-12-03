@@ -1,11 +1,20 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { ApiError, isUnauthorized } from '../api/client'
-import { createPet, listPets, toPet, toPetRequest, updatePet, uploadPetPhoto } from '../api/pets'
+import {
+  createPet,
+  deletePet,
+  listPets,
+  toPet,
+  toPetRequest,
+  updatePet,
+  uploadPetPhoto,
+} from '../api/pets'
 import { resolveVaccineIds } from '../api/vaccines'
 import type { Pet } from '../domain/types'
 import { dataUrlToBlob } from '../lib/photo'
 import { endSession } from '../queryClient'
 import { useAuthStore } from '../stores/authStore'
+import { useDraftStore } from '../stores/draftStore'
 import { vaccinesQuery } from './useVaccines'
 
 const petsKey = (userId: string | undefined) => ['pets', userId]
@@ -67,6 +76,28 @@ export function useSavePet() {
         pets ? [pet, ...pets.filter((saved) => saved.id !== pet.id)] : undefined,
       )
       queryClient.invalidateQueries({ queryKey: petsKey(userId) })
+    },
+    onError: (error) => {
+      if (isUnauthorized(error)) endSession(queryClient)
+    },
+  })
+}
+
+/** Apaga o pet no servidor e tira da lista (e do rascunho, se for o mesmo cartão). */
+export function useDeletePet() {
+  const queryClient = useQueryClient()
+  const token = useAuthStore((state) => state.token)
+  const userId = useAuthStore((state) => state.user?.id)
+
+  return useMutation({
+    mutationFn: async (id: string) => {
+      if (!token) throw new ApiError(401, 'unauthenticated', 'Entre na sua conta para excluir.')
+      await deletePet(token, id)
+      return id
+    },
+    onSuccess: (id) => {
+      queryClient.setQueryData<Pet[]>(petsKey(userId), (pets) => pets?.filter((pet) => pet.id !== id))
+      if (useDraftStore.getState().card?.id === id) useDraftStore.getState().reset()
     },
     onError: (error) => {
       if (isUnauthorized(error)) endSession(queryClient)

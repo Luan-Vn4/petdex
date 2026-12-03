@@ -105,6 +105,25 @@ export function installFakeBackend() {
     if (route === 'GET /api/v1/pets') {
       return json(200, pets.filter((pet) => pet.userId === user.id))
     }
+    const petRoute = /^(PATCH|DELETE) \/api\/v1\/pets\/([^/]+)$/.exec(route)
+    if (petRoute) {
+      const index = pets.findIndex((saved) => saved.id === petRoute[2] && saved.userId === user.id)
+      if (index < 0) return error(404, 'pet_not_found', 'Pet não encontrado.')
+      if (petRoute[1] === 'DELETE') {
+        pets.splice(index, 1)
+        return new Response(null, { status: 204 })
+      }
+      const pet = pets[index]
+      for (const field of ['name', 'ageValue', 'ageUnit', 'breedId', 'owners', 'cardFields'] as const) {
+        if (body[field] !== undefined) Object.assign(pet, { [field]: body[field] })
+      }
+      if (body.vaccineIds) {
+        pet.vaccines = vaccines
+          .filter((v) => body.vaccineIds.includes(v.id))
+          .map(({ id, name }) => ({ id, name }))
+      }
+      return json(200, pet)
+    }
     const photoRoute = /^POST \/api\/v1\/pets\/([^/]+)\/photo$/.exec(route)
     if (photoRoute) {
       const pet = pets.find((saved) => saved.id === photoRoute[1] && saved.userId === user.id)

@@ -30,6 +30,13 @@
   color: var(--sun-ink);
 }
 
+/* Ação destrutiva (ex.: excluir pet): discreta, mas com a cor de erro. */
+.btn--danger {
+  background: transparent;
+  color: var(--error);
+  border: 1.5px solid var(--error);
+}
+
 .btn:disabled {
   background: rgba(255, 255, 255, 0.08);
   color: var(--muted);
